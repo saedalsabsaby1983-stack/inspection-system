@@ -1,0 +1,608 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>برنامج الإحصاء 331 — المفتش المركزي</title>
+<style>
+:root{--bg:#f3f2ed;--card:#fff;--ink:#1c2420;--mut:#5b6862;--line:#cdd5d0;--acc:#1f5f4a;--acc2:#e6f0ec;--warn:#b3261e;--warn2:#fdecea;--gold:#9a7a22;--gold2:#f8f1dc}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Cairo','Segoe UI',Tahoma,Arial,sans-serif;font-size:15px;line-height:1.55}
+button,input,select{font:inherit;color:inherit}
+.top{background:var(--acc);color:#fff;padding:10px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.top h1{font-size:17px;margin:0;font-weight:700;flex:1 1 260px}
+.top h1 small{display:block;font-weight:400;opacity:.8;font-size:12.5px}
+.top .chip{background:rgba(255,255,255,.15);border-radius:20px;padding:3px 12px;font-size:13px}
+.top select,.top button{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:8px;padding:4px 10px;cursor:pointer}
+.top select option{color:#000}
+.nav{display:flex;gap:2px;padding:0 12px;background:#fff;border-bottom:1px solid var(--line);overflow-x:auto}
+.nav button{border:0;background:none;padding:11px 16px;cursor:pointer;color:var(--mut);border-bottom:3px solid transparent;white-space:nowrap}
+.nav button.on{color:var(--acc);border-bottom-color:var(--acc);font-weight:700}
+main{max-width:1280px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:16px}
+.card h3{margin:0 0 10px;font-size:15.5px;color:var(--acc)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:14px}
+.bar label{display:flex;flex-direction:column;font-size:12.5px;color:var(--mut);gap:3px}
+.bar select,.bar input{border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:#fff;min-width:130px}
+.btn{border:1px solid var(--acc);background:var(--acc);color:#fff;border-radius:8px;padding:7px 16px;cursor:pointer;font-weight:600}
+.btn.sec{background:#fff;color:var(--acc)}
+.btn.warn{background:var(--warn);border-color:var(--warn)}
+.btn:disabled{opacity:.5;cursor:default}
+.tabs2{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.tabs2 button{border:1px solid var(--line);background:#fff;border-radius:20px;padding:5px 16px;cursor:pointer}
+.tabs2 button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--line);padding:5px 8px;text-align:center;font-size:14px}
+th{background:var(--acc2);font-weight:700;color:#173f31}
+td:first-child,th:first-child{text-align:right;white-space:nowrap;position:sticky;right:0;background:#fff;z-index:1}
+th:first-child{background:var(--acc2)}
+tr.q td{background:var(--gold2);font-weight:700}
+tr.t td{background:var(--acc2);font-weight:700}
+td.dash{color:#a0a9a4}
+.cell{width:84px;border:1px solid var(--line);border-radius:6px;padding:4px 6px;text-align:center;background:#fff;font-variant-numeric:tabular-nums}
+.cell:focus{outline:2px solid var(--acc);border-color:var(--acc)}
+.cell.bad{border-color:var(--warn);background:var(--warn2)}
+td.calc{background:#f7f8f6;color:#33403a}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.kpi b{display:block;font-size:26px;color:var(--acc);font-variant-numeric:tabular-nums;line-height:1.2}
+.kpi span{font-size:13px;color:var(--mut)}
+.note{background:var(--gold2);border:1px solid #e6d79d;border-radius:8px;padding:8px 12px;font-size:13.5px;margin-bottom:12px}
+.err{background:var(--warn2);border:1px solid #f1b9b4;color:var(--warn);border-radius:8px;padding:8px 12px;margin-bottom:12px}
+.ok{color:var(--acc);font-weight:700}
+.login{max-width:420px;margin:7vh auto;padding:0 16px}
+.login .card{padding:22px}
+.login input,.login select{width:100%;border:1px solid var(--line);border-radius:8px;padding:9px 12px;margin:4px 0 12px;background:#fff}
+.sync{font-size:12.5px;opacity:.9}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#173f31;color:#fff;padding:10px 20px;border-radius:10px;z-index:99;box-shadow:0 4px 18px rgba(0,0,0,.25)}
+.toast.bad{background:var(--warn)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
+.modal>div{background:#fff;border-radius:14px;padding:20px;max-width:480px;width:100%}
+.code{font-size:30px;letter-spacing:6px;text-align:center;background:var(--acc2);border-radius:10px;padding:12px;margin:12px 0;font-variant-numeric:tabular-nums;direction:ltr}
+.rep h2{font-size:17px;margin:4px 0 12px;text-align:center}
+.rep h3{font-size:15px;margin:18px 0 6px}
+.phead,.psign{display:none}
+.mat td{min-width:34px;padding:3px}
+.mat .y{background:#d7eadf;color:#1f5f4a}
+.mat .n{background:#fff;color:#c1c8c4}
+.mat .late{background:var(--warn2);color:var(--warn)}
+.small{font-size:12.5px;color:var(--mut)}
+@media print{
+ body{background:#fff;font-size:12px}
+ .top,.nav,.noprint,.toast{display:none!important}
+ main{padding:0;max-width:none}
+ .card{border:0;padding:0}
+ .phead{display:block;text-align:center;font-weight:700;line-height:1.7;margin-bottom:10px}
+ .psign{display:flex;justify-content:space-between;margin-top:36px;font-weight:700}
+ .tw{overflow:visible;border:0}
+ th,td{font-size:11.5px;padding:3px 5px}
+ td:first-child,th:first-child{position:static}
+ .rep h3{break-after:avoid} table{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+'use strict';
+/* ===================== إعدادات عامة ===================== */
+const MODE='central';                 // 'branch' = المفتش الفرعي | 'central' = المفتش المركزي
+const DEFAULT_DB='https://inspection-system-saed-default-rtdb.firebaseio.com';  // عدّله من «إعداد الاتصال» عند الحاجة
+const ROOT='stats331';                 // مسار مستقل داخل Firebase كي لا يتداخل مع نظام التفتيش الحالي
+const GOVS=[['dam','دمشق'],['rif','ريف دمشق'],['alp','حلب'],['hms','حمص'],['hma','حماة'],['lat','اللاذقية'],['tar','طرطوس'],['idl','إدلب'],['dar','درعا'],['swd','السويداء'],['qun','القنيطرة'],['dez','دير الزور'],['raq','الرقة'],['has','الحسكة']];
+const GOVNAME=Object.fromEntries(GOVS);
+const MONTHS=['كانون الثاني','شباط','آذار','نيسان','أيار','حزيران','تموز','آب','أيلول','تشرين الأول','تشرين الثاني','كانون الأول'];
+const QNAMES=['الأول','الثاني','الثالث','الرابع'];
+const MK=m=>'m'+String(m).padStart(2,'0');
+
+/* ===================== بنية نموذج التعميم 331 ===================== */
+/* t:'in' حقل إدخال يُجمع | 'stock' عدد (مخزون) يؤخذ آخر شهر مُبلَّغ ولا يُجمع | 'calc' محسوب */
+const In=(k,l)=>({k,l,t:'in'});
+const St=(k,l)=>({k,l,t:'stock'});
+const Calc=(k,l,f)=>({k,l,t:'calc',f});
+const SECTORS=[{id:'ag',name:'العمل الزراعي'},{id:'ind',name:'العمل الصناعي'},{id:'staff',name:'مفتشو العمل'}];
+const VT=[['cmp','الزيارات التفتيشية بناءً على الشكاوى'],['per','زيارات التفتيش الدورية'],['fol','زيارات التفتيش المتابعة'],['spc','الزيارات التفتيشية الخاصة'],['awr','الزيارات التفتيشية التوعوية']];
+function visitSec(t,title){
+  const p='i_'+t+'_';
+  return {id:'i_'+t,sector:'ind',title:'نتائج '+title+' وأعداد العمال المستفيدين',cols:[
+    Calc(p+'v','عدد الزيارات (من الجدول الأول)',v=>v(p+'v')),In(p+'ok','عدم وجود مخالفة'),In(p+'nt','تنبيه'),In(p+'wr','إنذار'),In(p+'fn','غرامة'),In(p+'rp','ضبط'),
+    In(p+'wm','عمال ذكور'),In(p+'wf','عمال إناث'),In(p+'wh','أحداث'),In(p+'wd','ذوو إعاقة'),In(p+'wx','أجانب'),
+    Calc(p+'wt','مجموع العمال المستفيدين',v=>v(p+'wm')+v(p+'wf')+v(p+'wh')+v(p+'wd')+v(p+'wx'))]};
+}
+const SECS=[
+ /* ---- العمل الزراعي (مطابق لنموذج حماة وفق التعميم 331) ---- */
+ {id:'ag1',sector:'ag',title:'عدد عقود العمل الفردية الموثقة',cols:[In('ag_docs','العدد')]},
+ {id:'ag2',sector:'ag',title:'نتائج الزيارات',cols:[In('ag_noviol','عدم وجود مخالفات'),In('ag_notice','تنبيه'),In('ag_warn','عدد الإنذارات'),In('ag_rep','عدد ضبوط المخالفة')]},
+ {id:'ag3',sector:'ag',title:'عدد زيارات التفتيش الزراعي',cols:[In('ag_v_per','عدد الزيارات الدورية'),In('ag_v_fol','عدد زيارات المتابعة'),In('ag_v_cmp','عدد زيارات حل الشكاوى'),Calc('ag_v_tot','مجموع عدد الزيارات الكلي',v=>v('ag_v_per')+v('ag_v_fol')+v('ag_v_cmp'))]},
+ {id:'ag4',sector:'ag',title:'عدد الشكاوى المسجلة',cols:[In('ag_c_reg','العدد'),In('ag_c_done','المنفذ'),Calc('ag_c_pend','قيد التنفيذ',v=>v('ag_c_reg')-v('ag_c_done')),Calc('ag_c_tot','المجموع',v=>v('ag_c_done')+v('ag_c_pend'))]},
+ {id:'ag5',sector:'ag',title:'عدد العقود (مزارعة - فسخ مزارعة - صك مصالحة - عمل زراعي)',cols:[In('ag_k_mz','عقود المزارعة'),In('ag_k_fs','فسخ مزارعة'),In('ag_k_sm','صك مصالحة'),In('ag_k_aw','عمل زراعي')]},
+ /* ---- العمل الصناعي (مأخوذ من ملف الزيارات التفتيشية السنوي) ---- */
+ {id:'i_sum',sector:'ind',title:'أعداد الزيارات التفتيشية بأنواعها',cols:[
+   In('i_cmp_v','بناءً على الشكاوى'),In('i_per_v','الدورية'),In('i_fol_v','المتابعة'),In('i_spc_v','الخاصة'),In('i_awr_v','التوعوية'),
+   In('i_strike','بناءً على شطب سجل تجاري'),In('i_c533','لجنة القرار 533'),
+   Calc('i_s_tot','المجموع الكلي للزيارات',v=>v('i_cmp_v')+v('i_per_v')+v('i_fol_v')+v('i_spc_v')+v('i_awr_v')+v('i_strike')+v('i_c533'))]},
+ ...VT.map(([t,n])=>visitSec(t,n)),
+ {id:'i_dec',sector:'ind',title:'عدد القرارات الصادرة بحق المنشآت وقيمة الغرامات المفروضة',cols:[In('i_dec','عدد القرارات الصادرة بحق المنشآت'),In('i_fines','مجموع الغرامات المفروضة (ل.س)')]},
+ {id:'i_med',sector:'ind',title:'الوساطات الإدارية (نزاعات - تسريح العمل) المنظورة من قبل المديرية',cols:[In('i_m_cmp','عدد الشكاوى'),In('i_m_med','عدد الوساطات'),In('i_m_ret','نجاح: عودة العمال لعملهم'),In('i_m_res','نجاح: استقالة العامل'),In('i_m_fail','فشل الوساطة (الاحتفاظ بالحق باللجوء للقضاء)'),In('i_m_arch','الحفظ لعدم المراجعة'),In('i_m_pend','قيد النظر')]},
+ {id:'i_res',sector:'ind',title:'عدد الاستقالات والعمال المنفكين بموجب إنذار كاتب بالعدل',cols:[In('i_resig','عدد الاستقالات'),In('i_notary','عدد العمال المنفكين بموجب إنذار كاتب بالعدل'),Calc('i_res_t','المجموع',v=>v('i_resig')+v('i_notary'))]},
+ {id:'i_doc',sector:'ind',title:'عدد عقود العمل الموثقة',cols:[In('i_docs','عدد العقود الموثقة')]},
+ /* ---- مفتشو العمل (أعداد لحظية لا تُجمع عبر الأشهر) ---- */
+ {id:'staff',sector:'staff',title:'عدد مفتشي العمل بأنواعه (يؤخذ آخر عدد مُبلَّغ ولا يُجمع عبر الأشهر)',cols:[St('st_ag_m','زراعي - ذكور'),St('st_ag_f','زراعي - إناث'),St('st_in_m','صناعي - ذكور'),St('st_in_f','صناعي - إناث'),Calc('st_tot','المجموع',v=>v('st_ag_m')+v('st_ag_f')+v('st_in_m')+v('st_in_f'))]},
+ {id:'sum_all',sector:'all',title:'ملخص الإحصائية الكاملة (الزراعي + الصناعي + المفتشون)',cols:[Calc('a_docs','إجمالي عقود العمل الموثقة',v=>v('ag_docs')+v('i_docs')),Calc('a_vis','إجمالي الزيارات التفتيشية',v=>v('ag_v_tot')+v('i_s_tot')),Calc('a_cmp','الشكاوى المسجلة (زراعي)',v=>v('ag_c_reg')),Calc('a_dec','القرارات بحق المنشآت',v=>v('i_dec')),Calc('a_fines','الغرامات المفروضة (ل.س)',v=>v('i_fines')),Calc('a_ins','إجمالي مفتشي العمل',v=>v('st_tot'))]},
+];
+const SECTORS_ALL=[...SECTORS,{id:'all',name:'الإحصائية كاملة'}];
+const secsFor=id=>id==='all'?[SECS.find(s=>s.sector==='all'),...SECS.filter(s=>s.sector!=='all')]:SECS.filter(s=>s.sector===id);
+const KEYS_IN=[],STOCK=new Set();
+SECS.forEach(s=>s.cols.forEach(c=>{if(c.t!=='calc')KEYS_IN.push(c.k);if(c.t==='stock')STOCK.add(c.k);}));
+const KPIS={
+ ag:[['عقود العمل الموثقة','ag_docs'],['زيارات التفتيش الزراعي','ag_v_tot'],['الشكاوى المسجلة','ag_c_reg'],['الشكاوى المنفذة','ag_c_done'],['عقود المزارعة','ag_k_mz'],['ضبوط المخالفة','ag_rep']],
+ ind:[['إجمالي الزيارات التفتيشية','i_s_tot'],['قرارات بحق المنشآت','i_dec'],['الغرامات المفروضة (ل.س)','i_fines'],['عقود العمل الموثقة','i_docs'],['الاستقالات المسجلة','i_resig'],['العمال المستفيدون',v=>['cmp','per','fol','spc','awr'].reduce((a,t)=>a+(v['i_'+t+'_wt']||0),0)]],
+ all:[['إجمالي عقود العمل الموثقة','a_docs'],['إجمالي الزيارات التفتيشية','a_vis'],['الشكاوى المسجلة (زراعي)','a_cmp'],['القرارات بحق المنشآت','a_dec'],['الغرامات (ل.س)','a_fines'],['إجمالي مفتشي العمل','a_ins']],
+ staff:[['مفتشو العمل الزراعي',v=>(v.st_ag_m||0)+(v.st_ag_f||0)],['مفتشو العمل الصناعي',v=>(v.st_in_m||0)+(v.st_in_f||0)],['الإجمالي','st_tot']]
+};
+
+/* ===================== أدوات ===================== */
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=n=>(n==null||n==='')?'':Number(n).toLocaleString('en-US');
+function hash(s){let h1=0xdeadbeef,h2=0x41c6ce57;s='s331|'+s;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677);}
+ h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return (4294967296*(2097151&h2)+(h1>>>0)).toString(36);}
+function toast(msg,bad){const t=document.createElement('div');t.className='toast'+(bad?' bad':'');t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),bad?5000:2600);}
+function modal(html){const m=document.createElement('div');m.className='modal';m.innerHTML='<div>'+html+'</div>';m.addEventListener('click',e=>{if(e.target===m||e.target.dataset.close!=null)m.remove();});document.body.appendChild(m);return m;}
+const lsGet=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch{return d;}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch{}};
+function loadXLSX(){
+  if(window.XLSX)return Promise.resolve();
+  const urls=['https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js','https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js'];
+  return urls.reduce((p,u)=>p.catch(()=>new Promise((res,rej)=>{if(window.XLSX)return res();const s=document.createElement('script');s.src=u;s.onload=res;s.onerror=()=>rej(new Error('تعذر تحميل مكتبة Excel'));document.head.appendChild(s);})),Promise.reject());
+}
+
+/* ===================== التخزين: Firebase REST أو محلي تجريبي ===================== */
+let CFG=Object.assign({url:DEFAULT_DB},lsGet('s331_cfg',{}),{local:false});
+const Store={
+  async get(p){
+    if(CFG.local){let n=lsGet('s331_localdb',{});for(const k of p.split('/')){if(n==null)return null;n=n[k];}return n===undefined?null:n;}
+    const r=await fetch(CFG.url.replace(/\/$/,'')+'/'+p+'.json',{cache:'no-store'});
+    if(!r.ok)throw new Error('تعذر الاتصال بقاعدة البيانات (HTTP '+r.status+')');
+    return r.json();
+  },
+  async put(p,v){
+    if(CFG.local){const db=lsGet('s331_localdb',{});const ks=p.split('/');let n=db;ks.slice(0,-1).forEach(k=>{if(typeof n[k]!=='object'||n[k]==null)n[k]={};n=n[k];});if(v==null)delete n[ks.at(-1)];else n[ks.at(-1)]=v;lsSet('s331_localdb',db);return;}
+    const r=await fetch(CFG.url.replace(/\/$/,'')+'/'+p+'.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(v)});
+    if(!r.ok)throw new Error('فشل الإرسال (HTTP '+r.status+')');
+  }
+};
+
+/* ===================== الحالة ===================== */
+const now=new Date();
+const S={year:now.getFullYear(),tab:MODE==='branch'?'entry':'dash',sector:'ag',data:{},user:null,dirty:false,scope:'all',cut:0,pm:'cum',pv:0,dsec:'ag1',lastSync:null,err:''};
+
+/* ===================== التجميع ===================== */
+function monthObj(g,m){return S.data[g]?.months?.[MK(m)]||null;}
+function aggGov(g,from,to){
+  const v={};let n=0;
+  for(let m=from;m<=to;m++){const o=monthObj(g,m);if(!o)continue;let any=false;
+    for(const k of KEYS_IN){const x=o[k];if(x==null||x==='')continue;any=true;
+      if(STOCK.has(k))v[k]=+x;else v[k]=(v[k]||0)+(+x);}
+    if(any)n++;}
+  return {v,n};
+}
+function aggGovs(govs,from,to){
+  const v={};let n=0;
+  for(const g of govs){const a=aggGov(g,from,to);n+=a.n;for(const k in a.v)v[k]=(v[k]||0)+a.v[k];}
+  return {v,n};
+}
+function calcAll(src){
+  const v=Object.assign({},src);const g=k=>+v[k]||0;
+  SECS.forEach(s=>s.cols.forEach(c=>{if(c.t==='calc')v[c.k]=c.f(g);}));
+  return v;
+}
+function lastDataMonth(govs){
+  for(let m=12;m>=1;m--)if(aggGovs(govs,m,m).n>0)return m;
+  return S.year===now.getFullYear()?Math.max(1,now.getMonth()+1):12;
+}
+function periodRows(upto){
+  const rows=[];
+  for(let m=1;m<=upto;m++){
+    rows.push({label:MONTHS[m-1],from:m,to:m,cls:''});
+    const q=Math.ceil(m/3);
+    if(m%3===0)rows.push({label:'مجموع الربع '+QNAMES[q-1],from:m-2,to:m,cls:'q'});
+    else if(m===upto&&m%3!==1)rows.push({label:'الربع '+QNAMES[q-1]+' (حتى '+MONTHS[m-1]+')',from:3*q-2,to:m,cls:'q'});
+  }
+  rows.push({label:upto===12?'المجموع السنوي':'المجموع التراكمي حتى نهاية '+MONTHS[upto-1],from:1,to:upto,cls:'t'});
+  return rows;
+}
+function cellVal(sec,col,a,cls){
+  if(a.n===0&&!cls)return null;
+  const v=calcAll(a.v);return v[col.k]||0;
+}
+
+/* ===================== واجهة: الهيكل العام ===================== */
+const app=$('#app');
+function govList(){return MODE==='branch'?[S.user.gov]:(S.scope==='all'?GOVS.map(g=>g[0]):[S.scope]);}
+function scopeLabel(){return MODE==='branch'?GOVNAME[S.user.gov]:(S.scope==='all'?'جميع المحافظات':GOVNAME[S.scope]);}
+function yearOpts(){let o='';for(let y=2025;y<=now.getFullYear()+1;y++)o+=`<option value="${y}" ${y===S.year?'selected':''}>${y}</option>`;return o;}
+function shell(){
+  const tabs=MODE==='branch'?[['entry','إدخال البيانات'],['reports','التقارير'],['tools','استيراد / تصدير']]:[['dash','لوحة التجميع'],['reports','التقارير'],['status','حالة الإرسال'],['access','الصلاحيات'],['tools','استيراد ملفات']];
+  app.innerHTML=`
+  <div class="top noprint">
+    <h1>برنامج الإحصاء وفق التعميم 331 <small>وزارة الشؤون الاجتماعية والعمل — ${MODE==='branch'?'نسخة المفتش الفرعي — مديرية '+esc(GOVNAME[S.user.gov]):'نسخة المفتش المركزي — الإدارة المركزية'}</small></h1>
+    ${CFG.local?'<span class="chip" style="background:#c9a227;color:#000">وضع تجريبي محلي</span>':''}
+    <span class="sync" id="sync"></span>
+    <select data-set="year" title="السنة">${yearOpts()}</select>
+    <button data-act="logout">خروج</button>
+  </div>
+  <div class="nav noprint">${tabs.map(([k,l])=>`<button data-act="tab" data-v="${k}" class="${S.tab===k?'on':''}">${l}</button>`).join('')}</div>
+  <main id="view"></main>`;
+  view();updSync();
+}
+function updSync(){const e=$('#sync');if(!e)return;e.textContent=S.dirty?'● تعديلات غير مُرسلة':(S.lastSync?'آخر تحديث '+S.lastSync.toLocaleTimeString('en-GB'):'');}
+function view(){
+  const v=$('#view');if(!v)return;
+  const f={entry:viewEntry,reports:viewReports,tools:viewTools,dash:viewDash,status:viewStatus,access:viewAccess}[S.tab];
+  v.innerHTML=(S.err?`<div class="err">${esc(S.err)}</div>`:'')+f();
+  if(S.tab==='entry')refreshCalc();
+}
+
+/* ===================== تبويب: إدخال البيانات (المفتش الفرعي) ===================== */
+function sectorTabs(all){return `<div class="tabs2 noprint">${(all?SECTORS_ALL:SECTORS).map(s=>`<button data-act="sector" data-v="${s.id}" class="${S.sector===s.id?'on':''}">${s.name}</button>`).join('')}</div>`;}
+function viewEntry(){
+  const g=S.user.gov;
+  if(S.sector==='all')S.sector='ag';
+  const secs=SECS.filter(s=>s.sector===S.sector);
+  return `<div class="card">
+    <div class="bar"><div><b>إدخال إحصائيات عام ${S.year} — مديرية ${esc(GOVNAME[g])}</b><div class="small">أدخل أرقام كل شهر في صفّه. المجاميع والأعمدة الرمادية تُحسب تلقائياً. اضغط «إرسال إلى الإدارة المركزية» لتصل البيانات فوراً.</div></div>
+    <span style="flex:1"></span>
+    <button class="btn" data-act="send">إرسال إلى الإدارة المركزية</button></div>
+    ${sectorTabs()}
+  </div>
+  ${secs.map(s=>`<div class="card"><h3>${esc(s.title)}</h3><div class="tw"><table class="ent" data-sec="${s.id}">
+    <thead><tr><th>الشهر</th>${s.cols.map(c=>`<th>${esc(c.l)}</th>`).join('')}</tr></thead>
+    <tbody>${MONTHS.map((mn,i)=>`<tr><td>${mn}</td>${s.cols.map(c=>{
+      if(c.t==='calc')return `<td class="calc" data-calc="${c.k}" data-m="${i+1}"></td>`;
+      const val=monthObj(g,i+1)?.[c.k];
+      return `<td><input class="cell" type="number" min="0" step="1" inputmode="numeric" data-k="${c.k}" data-m="${i+1}" value="${val==null?'':val}"></td>`;}).join('')}</tr>`).join('')}
+    <tr class="t"><td>${s.cols.some(c=>c.t==='stock')?'آخر عدد مُبلَّغ':'المجموع'}</td>${s.cols.map(c=>`<td data-tot="${c.k}"></td>`).join('')}</tr></tbody></table></div></div>`).join('')}`;
+}
+function refreshCalc(){
+  const g=S.user.gov;
+  $$('td[data-calc]').forEach(td=>{const m=+td.dataset.m;const a=aggGov(g,m,m);td.textContent=a.n?fmt(calcAll(a.v)[td.dataset.calc]||0):'';});
+  const tot=calcAll(aggGov(g,1,12).v);
+  $$('td[data-tot]').forEach(td=>{td.textContent=fmt(tot[td.dataset.tot]||0);});
+  for(let m=1;m<=12;m++){const o=monthObj(g,m)||{};const bad=(+o.ag_c_done||0)>(+o.ag_c_reg||0);
+    $$(`input[data-k="ag_c_done"][data-m="${m}"]`).forEach(i=>i.classList.toggle('bad',bad));}
+}
+function onCell(el){
+  const g=S.user.gov,k=el.dataset.k,m=+el.dataset.m;
+  const doc=S.data[g]=S.data[g]||{months:{}};doc.months=doc.months||{};
+  const o=doc.months[MK(m)]=doc.months[MK(m)]||{};
+  if(el.value===''||isNaN(+el.value)||+el.value<0)delete o[k];else o[k]=Math.round(+el.value);
+  if(!Object.keys(o).filter(x=>x[0]!=='_').length)delete doc.months[MK(m)];
+  S.dirty=true;lsSet(`s331_draft_${g}_${S.year}`,{months:doc.months,dirty:true});updSync();refreshCalc();
+}
+function validate(g){
+  const errs=[];
+  for(let m=1;m<=12;m++){const o=monthObj(g,m);if(!o)continue;
+    if((+o.ag_c_done||0)>(+o.ag_c_reg||0))errs.push(`${MONTHS[m-1]}: عدد الشكاوى المنفذة أكبر من عدد الشكاوى المسجلة`);}
+  return errs;
+}
+async function send(){
+  const g=S.user.gov,errs=validate(g);
+  if(errs.length){S.err='لا يمكن الإرسال قبل تصحيح: '+errs.join(' | ');view();window.scrollTo(0,0);return;}
+  S.err='';
+  const doc=S.data[g]||{months:{}};
+  const ts=new Date().toISOString();
+  const months={};
+  for(const k in (doc.months||{})){const o=doc.months[k];const clean={};for(const x in o)if(x[0]!=='_')clean[x]=o[x];
+    if(!Object.keys(clean).length)continue;
+    const pb=(S.base||{})[k];const pc={};if(pb)for(const x in pb)if(x[0]!=='_')pc[x]=pb[x];
+    clean._ts=(pb&&pb._ts&&JSON.stringify(pc)===JSON.stringify(clean))?pb._ts:ts;
+    months[k]=clean;}
+  const payload={meta:{updatedAt:ts,gov:g,year:S.year},months};
+  try{await Store.put(`${ROOT}/${S.year}/${g}`,payload);}catch(e){toast(e.message,true);return;}
+  S.data[g]={months,meta:payload.meta};S.base=JSON.parse(JSON.stringify(months));S.dirty=false;lsSet(`s331_draft_${g}_${S.year}`,{months,dirty:false});S.lastSync=new Date();updSync();
+  toast('تم الإرسال إلى الإدارة المركزية بنجاح');
+}
+async function loadYear(){
+  S.err='';
+  try{
+    if(MODE==='branch'){
+      const g=S.user.gov;const srv=await Store.get(`${ROOT}/${S.year}/${g}`);S.base=JSON.parse(JSON.stringify(srv?.months||{}));
+      const dr=lsGet(`s331_draft_${g}_${S.year}`,null);
+      if(dr&&dr.dirty){S.data={[g]:{months:dr.months||{},meta:srv?.meta}};S.dirty=true;}
+      else{S.data={[g]:srv||{months:{}}};S.dirty=false;}
+    }else{
+      S.data=(await Store.get(`${ROOT}/${S.year}`))||{};
+    }
+    S.lastSync=new Date();
+  }catch(e){S.err=e.message+' — تحقق من الاتصال أو من «إعداد الاتصال».';}
+  S.cut=0;
+}
+
+/* ===================== التقارير (مشتركة) ===================== */
+function reportTitle(sec,upto,label){
+  const span=upto===12?'من كانون الثاني حتى نهاية كانون الأول':'من كانون الثاني حتى نهاية '+MONTHS[upto-1];
+  const nm={ag:'تقرير العمل الزراعي',ind:'تقرير العمل الصناعي (التفتيش)',staff:'مفتشو العمل',all:'الإحصائية الكاملة (زراعي + صناعي + مفتشون)'}[sec];
+  return `${nm} ${span} لعام ${S.year} — ${label}`;
+}
+function sectionTable(sec,govs,upto){
+  const rows=periodRows(upto);
+  return `<h3>${esc(sec.title)}</h3><div class="tw"><table><thead><tr><th>الشهر</th>${sec.cols.map(c=>`<th>${esc(c.l)}</th>`).join('')}</tr></thead><tbody>${
+    rows.map(r=>{const a=aggGovs(govs,r.from,r.to);
+      return `<tr class="${r.cls}"><td>${r.label}</td>${sec.cols.map(c=>{const x=cellVal(sec,c,a,r.cls);return x==null?'<td class="dash">—</td>':`<td>${fmt(x)}</td>`;}).join('')}</tr>`;}).join('')}</tbody></table></div>`;
+}
+function viewReports(){
+  const govs=govList();if(!S.cut)S.cut=lastDataMonth(govs);
+  const lbl=MODE==='branch'?'مديرية الشؤون الاجتماعية والعمل في '+scopeLabel():(S.scope==='all'?'جميع المحافظات (المجموع العام)':'مديرية '+scopeLabel());
+  const secs=secsFor(S.sector);
+  return `<div class="card noprint"><div class="bar">
+    ${MODE==='central'?`<label>المحافظة<select data-set="scope"><option value="all" ${S.scope==='all'?'selected':''}>جميع المحافظات (المجموع العام)</option>${GOVS.map(([k,n])=>`<option value="${k}" ${S.scope===k?'selected':''}>${n}</option>`).join('')}</select></label>`:''}
+    <label>التقرير حتى نهاية شهر<select data-set="cut">${MONTHS.map((m,i)=>`<option value="${i+1}" ${S.cut===i+1?'selected':''}>${m}</option>`).join('')}</select></label>
+    <span style="flex:1"></span>
+    <button class="btn sec" data-act="print">طباعة</button>
+    <button class="btn" data-act="xlsx">تصدير Excel</button></div>
+    ${sectorTabs(true)}</div>
+  <div class="card rep"><div class="phead">الجمهورية العربية السورية<br>وزارة الشؤون الاجتماعية والعمل<br>${MODE==='central'&&S.scope==='all'?'مديرية التفتيش المركزي':'مديرية الشؤون الاجتماعية والعمل في '+esc(scopeLabel())}</div>
+    <h2>${esc(reportTitle(S.sector,S.cut,lbl))}</h2>
+    ${secs.map(s=>sectionTable(s,govs,S.cut)).join('')}
+    <div class="psign"><span>${MODE==='central'&&S.scope==='all'?'رئيس دائرة التفتيش':'رئيس الدائرة المختصة'}<br><br>........................</span><span>${MODE==='central'&&S.scope==='all'?'مدير التفتيش المركزي':'مدير الشؤون الاجتماعية والعمل في '+esc(scopeLabel())}<br><br>........................</span></div></div>`;
+}
+async function exportXLSX(){
+  try{await loadXLSX();}catch(e){toast(e.message,true);return;}
+  const govs=govList(),upto=S.cut||lastDataMonth(govs),lbl=scopeLabel();
+  const wb=XLSX.utils.book_new();wb.Workbook={Views:[{RTL:true}]};
+  SECTORS.forEach(sc=>{
+    const aoa=[[reportTitle(sc.id,upto,lbl)],[]];
+    SECS.filter(s=>s.sector===sc.id).forEach(sec=>{
+      aoa.push([sec.title]);aoa.push(['الشهر',...sec.cols.map(c=>c.l)]);
+      periodRows(upto).forEach(r=>{const a=aggGovs(govs,r.from,r.to);aoa.push([r.label,...sec.cols.map(c=>{const x=cellVal(sec,c,a,r.cls);return x==null?'':x;})]);});
+      aoa.push([]);});
+    const ws=XLSX.utils.aoa_to_sheet(aoa);ws['!cols']=[{wch:34},...Array(12).fill({wch:17})];ws['!views']=[{RTL:true}];
+    XLSX.utils.book_append_sheet(wb,ws,sc.name);
+  });
+  {const aoa=[[reportTitle('all',upto,lbl)],[]];
+    secsFor('all').forEach(sec=>{aoa.push([sec.title]);aoa.push(['الشهر',...sec.cols.map(c=>c.l)]);
+      periodRows(upto).forEach(r=>{const a=aggGovs(govs,r.from,r.to);aoa.push([r.label,...sec.cols.map(c=>{const x=cellVal(sec,c,a,r.cls);return x==null?'':x;})]);});aoa.push([]);});
+    const ws=XLSX.utils.aoa_to_sheet(aoa);ws['!cols']=[{wch:34},...Array(12).fill({wch:17})];ws['!views']=[{RTL:true}];XLSX.utils.book_append_sheet(wb,ws,'الإحصائية الكاملة');}
+  if(MODE==='central'){ // ورقة مقارنة المحافظات
+    const aoa=[['مقارنة المحافظات — تراكمي حتى نهاية '+MONTHS[upto-1]+' '+S.year],[]];
+    SECS.filter(s=>s.sector!=='staff').forEach(sec=>{aoa.push([sec.title]);aoa.push(['المحافظة',...sec.cols.map(c=>c.l)]);
+      GOVS.forEach(([k,n])=>{const a=aggGov(k,1,upto);aoa.push([n,...sec.cols.map(c=>a.n?(calcAll(a.v)[c.k]||0):'')]);});
+      const t=aggGovs(GOVS.map(g=>g[0]),1,upto);aoa.push(['المجموع',...sec.cols.map(c=>calcAll(t.v)[c.k]||0)]);aoa.push([]);});
+    const ws=XLSX.utils.aoa_to_sheet(aoa);ws['!cols']=[{wch:22},...Array(12).fill({wch:17})];ws['!views']=[{RTL:true}];XLSX.utils.book_append_sheet(wb,ws,'مقارنة المحافظات');
+  }
+  XLSX.writeFile(wb,`احصائية_331_${lbl}_${S.year}_حتى_${MONTHS[upto-1]}.xlsx`);
+}
+
+/* ===================== لوحة التجميع (المركزي) ===================== */
+function pRange(){
+  const last=lastDataMonth(GOVS.map(g=>g[0]));
+  if(S.pm==='month'){const m=S.pv||last;return [m,m,MONTHS[m-1]];}
+  if(S.pm==='quarter'){const q=S.pv&&S.pv<=4?S.pv:Math.ceil(last/3);return [3*q-2,3*q,'الربع '+QNAMES[q-1]];}
+  const m=S.pv||last;return [1,m,'التراكمي من كانون الثاني حتى نهاية '+MONTHS[m-1]];
+}
+function viewDash(){
+  const last=lastDataMonth(GOVS.map(g=>g[0]));
+  const [from,to,plabel]=pRange();
+  const sec=SECS.find(s=>s.id===S.dsec)||SECS[0];
+  const sectorId=S.dsx||sec.sector;
+  const all=GOVS.map(g=>g[0]);
+  const gov=S.scope==='all'?all:[S.scope];
+  const tot=calcAll(aggGovs(gov,from,to).v);
+  const reporting=GOVS.filter(([k])=>aggGov(k,from,to).n>0).length;
+  const pvOpts=S.pm==='quarter'?[1,2,3,4].map(q=>`<option value="${q}" ${(S.pv||Math.ceil(last/3))===q?'selected':''}>الربع ${QNAMES[q-1]}</option>`).join(''):MONTHS.map((m,i)=>`<option value="${i+1}" ${(S.pv||last)===i+1?'selected':''}>${m}</option>`).join('');
+  return `<div class="card"><div class="bar">
+    <label>الفترة<select data-set="pm"><option value="month" ${S.pm==='month'?'selected':''}>شهري</option><option value="quarter" ${S.pm==='quarter'?'selected':''}>ربعي</option><option value="cum" ${S.pm==='cum'?'selected':''}>تراكمي / سنوي</option></select></label>
+    <label>${S.pm==='quarter'?'الربع':(S.pm==='cum'?'حتى نهاية شهر':'الشهر')}<select data-set="pv">${pvOpts}</select></label>
+    <label>المحافظة<select data-set="scope"><option value="all" ${S.scope==='all'?'selected':''}>جميع المحافظات</option>${GOVS.map(([k,n])=>`<option value="${k}" ${S.scope===k?'selected':''}>${n}</option>`).join('')}</select></label>
+    <span style="flex:1"></span><button class="btn sec" data-act="refresh">تحديث الآن</button></div>
+    <div class="small">الفترة المعروضة: <b>${esc(plabel)} ${S.year}</b> — عدد المحافظات التي أرسلت بيانات في هذه الفترة: <b>${reporting}</b> من 14</div></div>
+   <div class="tabs2">${SECTORS_ALL.map(s=>`<button data-act="dsector" data-v="${s.id}" class="${sectorId===s.id?'on':''}">${s.name}</button>`).join('')}</div>
+  <div class="kpis">${KPIS[sectorId].map(([l,k])=>`<div class="kpi"><b>${fmt(typeof k==='function'?k(tot):(tot[k]||0))}</b><span>${l}</span></div>`).join('')}</div>
+  <div class="card"><div class="bar"><label>الجدول<select data-set="dsec">${secsFor(sectorId).map(s=>`<option value="${s.id}" ${s.id===sec.id?'selected':''}>${esc(s.title)}</option>`).join('')}</select></label></div>
+    <h3>${esc(sec.title)} — ${esc(plabel)} ${S.year}</h3>
+    <div class="tw"><table><thead><tr><th>المحافظة</th>${sec.cols.map(c=>`<th>${esc(c.l)}</th>`).join('')}</tr></thead><tbody>
+    ${GOVS.map(([k,n])=>{const a=aggGov(k,from,to);const v=calcAll(a.v);return `<tr><td>${n}</td>${sec.cols.map(c=>a.n?`<td>${fmt(v[c.k]||0)}</td>`:'<td class="dash">—</td>').join('')}</tr>`;}).join('')}
+    <tr class="t"><td>المجموع العام</td>${sec.cols.map(c=>`<td>${fmt(calcAll(aggGovs(all,from,to).v)[c.k]||0)}</td>`).join('')}</tr></tbody></table></div></div>`;
+}
+
+/* ===================== حالة الإرسال (المركزي) ===================== */
+function viewStatus(){
+  const cm=S.year===now.getFullYear()?now.getMonth():12; // الأشهر المنتهية
+  return `<div class="card"><h3>حالة وصول إحصائيات المحافظات — عام ${S.year}</h3>
+   <div class="small" style="margin-bottom:8px">✔ وصلت بيانات الشهر — الأحمر: شهر منتهٍ لم تصل بياناته</div>
+   <div class="tw"><table class="mat"><thead><tr><th>المحافظة</th>${MONTHS.map((m,i)=>`<th>${i+1}</th>`).join('')}<th>آخر إرسال</th></tr></thead><tbody>
+   ${GOVS.map(([k,n])=>{const d=S.data[k];const up=d?.meta?.updatedAt;return `<tr><td>${n}</td>${MONTHS.map((m,i)=>{const o=monthObj(k,i+1);const has=aggGov(k,i+1,i+1).n>0;
+     return has?`<td class="y" title="${esc(m)} — ${o._ts?new Date(o._ts).toLocaleString('en-GB'):''}">✔</td>`:`<td class="${i+1<=cm?'late':'n'}">${i+1<=cm?'✖':'·'}</td>`;}).join('')}<td class="small">${up?new Date(up).toLocaleString('en-GB'):'—'}</td></tr>`;}).join('')}
+   </tbody></table></div></div>`;
+}
+
+/* ===================== الصلاحيات (المركزي) ===================== */
+let CODES={};
+async function loadCodes(){try{CODES=(await Store.get(`${ROOT}/config/codes`))||{};}catch{CODES={};}}
+function viewAccess(){
+  return `<div class="card"><h3>رموز دخول المديريات</h3>
+   <div class="note">يولّد المفتش المركزي لكل محافظة رمز دخول من 6 أرقام ويسلّمه للمفتش الفرعي. الرمز يُعرض مرة واحدة عند توليده، ولا يُخزَّن إلا مشفّراً. هذه الرموز حاجز تنظيمي لا بديل عن ضبط قواعد Firebase (انظر «إعداد الاتصال» في شاشة الدخول).</div>
+   <div class="tw"><table><thead><tr><th>المحافظة</th><th>الحالة</th><th>إجراء</th></tr></thead><tbody>
+   ${GOVS.map(([k,n])=>`<tr><td>${n}</td><td>${CODES[k]?'<span class="ok">مُفعَّل</span>':'<span class="small">لم يُفعَّل</span>'}</td><td><button class="btn sec" data-act="gencode" data-v="${k}">${CODES[k]?'توليد رمز جديد':'تفعيل وتوليد رمز'}</button></td></tr>`).join('')}
+   </tbody></table></div></div>
+   <div class="card"><h3>كلمة مرور المفتش المركزي</h3><button class="btn sec" data-act="chgpw">تغيير كلمة المرور</button></div>`;
+}
+async function genCode(k){
+  const code=String(Math.floor(100000+Math.random()*900000));
+  try{await Store.put(`${ROOT}/config/codes/${k}`,hash(code));CODES[k]=1;}catch(e){toast(e.message,true);return;}
+  modal(`<h3 style="margin-top:0">رمز دخول مديرية ${esc(GOVNAME[k])}</h3><div class="code">${code}</div><div class="small">سلّم الرمز للمفتش الفرعي الآن؛ لن يظهر مرة أخرى.</div><div style="margin-top:14px"><button class="btn" data-close>تم</button></div>`);
+  view();
+}
+
+/* ===================== استيراد / تصدير ===================== */
+function viewTools(){
+  if(MODE==='branch')return `
+  <div class="card"><h3>استيراد من ملف Excel بصيغة التعميم 331</h3>
+   <p class="small">ارفع ملف الإحصائية الزراعية (مثل ملف حماة) فتُقرأ الأقسام: عقود العمل، نتائج الزيارات، زيارات التفتيش الزراعي، الشكاوى، العقود، مفتشو العمل — ثم تظهر في شاشة الإدخال لتراجعها قبل الإرسال.</p>
+   <input type="file" id="xin" accept=".xlsx,.xls"> <div id="xout"></div></div>
+  <div class="card"><h3>تصدير ملف إرسال (عند انقطاع الإنترنت)</h3>
+   <p class="small">يُنتج ملفاً بصيغة JSON يُسلَّم للإدارة المركزية بأي وسيلة (بريد، تطبيق مراسلة) وتستورده من تبويب «استيراد ملفات».</p>
+   <button class="btn sec" data-act="expjson">تنزيل ملف الإرسال لعام ${S.year}</button></div>`;
+  return `<div class="card"><h3>استيراد ملفات المديريات (JSON)</h3>
+   <p class="small">للمديريات التي تعذّر عليها الإرسال المباشر: اختر ملف الإرسال الذي أرسلته المديرية فيُدمج في قاعدة البيانات المركزية.</p>
+   <input type="file" id="jin" accept=".json" multiple> <div id="jout"></div></div>`;
+}
+function normAr(s){return String(s||'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/\s+/g,' ').trim();}
+const MAPM={'كانون الثاني':1,'شباط':2,'اذار':3,'نيسان':4,'ايار':5,'حزيران':6,'تموز':7,'اب':8,'ايلول':9,'تشرين الاول':10,'تشرين اول':10,'تشرين الثاني':11,'نشرين الثاني':11,'كانون الاول':12};
+const toNum=x=>{if(typeof x==='number')return x;if(typeof x!=='string')return null;const t=normAr(x);if(/^(لا ?يوجد|-|—|0)$/.test(t))return 0;const n=+t.replace(/,/g,'');return isNaN(n)||t===''?null:n;};
+function parse331(ws){
+  const rows=XLSX.utils.sheet_to_json(ws,{header:1,defval:null,raw:true});
+  const MAP={ag1:['ag_docs'],ag2:['ag_noviol','ag_notice','ag_warn','ag_rep'],ag3:['ag_v_per','ag_v_fol','ag_v_cmp'],ag4:['ag_c_reg','ag_c_done'],ag5:['ag_k_mz','ag_k_fs','ag_k_sm','ag_k_aw'],staff:['st_ag_m','st_ag_f','st_in_m','st_in_f']};
+  let sec=null;const months={};const found={};
+  for(const r of rows){
+    const head=normAr(typeof r[0]==='string'?r[0]:'');
+    if(head){
+      if(head.includes('نتائج الزيارات'))sec='ag2';
+      else if(head.includes('زيارات التفتيش الزراعي'))sec='ag3';
+      else if(head.includes('عقود العمل الفردية'))sec='ag1';
+      else if(head.includes('الشكاوي')||head.includes('الشكاوى'))sec='ag4';
+      else if(head.includes('عدد العقود')&&head.includes('مزارعة'))sec='ag5';
+      else if(head.includes('مفتشي العمل'))sec='staff';
+    }
+    if(!sec)continue;
+    let mi=-1,m=0;
+    for(let i=0;i<5;i++){if(typeof r[i]==='string'){const k=normAr(r[i]);if(MAPM[k]){mi=i;m=MAPM[k];break;}}}
+    if(mi<0)continue;
+    const vals=r.slice(mi+1).map(toNum).filter(x=>x!==null);
+    const keys=MAP[sec];if(vals.length<keys.length)continue;
+    const o=months[MK(m)]=months[MK(m)]||{};
+    keys.forEach((k,i)=>{o[k]=vals[i];});found[m]=1;
+  }
+  return {months,count:Object.keys(found).length};
+}
+async function onExcel(file){
+  const out=$('#xout');out.innerHTML='جارٍ القراءة…';
+  try{
+    await loadXLSX();
+    const wb=XLSX.read(await file.arrayBuffer(),{type:'array'});
+    window._wb=wb;
+    out.innerHTML=`<div class="bar" style="margin-top:10px"><label>الورقة المراد استيرادها<select id="xsheet">${wb.SheetNames.map(n=>`<option>${esc(n)}</option>`).join('')}</select></label><button class="btn" data-act="doimport">استيراد إلى سنة ${S.year}</button></div><div class="small">تنبيه: الاستيراد يستبدل قيم الأشهر الموجودة في الملف فقط.</div>`;
+  }catch(e){out.innerHTML=`<div class="err">${esc(e.message)}</div>`;}
+}
+function doImport(){
+  const ws=window._wb.Sheets[$('#xsheet').value];const r=parse331(ws);
+  if(!r.count){toast('لم يُعثر على أشهر بصيغة التعميم 331 في هذه الورقة',true);return;}
+  const g=S.user.gov;const doc=S.data[g]=S.data[g]||{months:{}};doc.months=doc.months||{};
+  for(const k in r.months)doc.months[k]=Object.assign(doc.months[k]||{},r.months[k]);
+  S.dirty=true;lsSet(`s331_draft_${g}_${S.year}`,{months:doc.months,dirty:true});updSync();
+  S.tab='entry';S.sector='ag';shell();toast(`تم استيراد ${r.count} شهراً — راجع الأرقام ثم اضغط إرسال`);
+}
+function expJSON(){
+  const g=S.user.gov;const d=S.data[g]||{months:{}};
+  const blob=new Blob([JSON.stringify({type:'s331',gov:g,year:S.year,doc:{meta:{updatedAt:new Date().toISOString(),gov:g,year:S.year},months:d.months||{}}})],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`331_${g}_${S.year}.json`;a.click();
+}
+async function onJSON(files){
+  const out=$('#jout');let msg='';
+  for(const f of files){try{const j=JSON.parse(await f.text());
+    if(j.type!=='s331'||!GOVNAME[j.gov]||!j.year||!j.doc)throw new Error('ملف غير صالح');
+    await Store.put(`${ROOT}/${j.year}/${j.gov}`,j.doc);msg+=`<div class="ok">✔ ${esc(GOVNAME[j.gov])} ${j.year}</div>`;
+  }catch(e){msg+=`<div class="err">${esc(f.name)}: ${esc(e.message)}</div>`;}}
+  out.innerHTML=msg;await loadYear();
+}
+
+/* ===================== الدخول ===================== */
+function loginView(extra){
+  const central=MODE==='central';
+  app.innerHTML=`<div class="login"><div class="card"><h3 style="font-size:18px;margin-bottom:2px">برنامج الإحصاء وفق التعميم 331</h3>
+  <div class="small" style="margin-bottom:14px">وزارة الشؤون الاجتماعية والعمل — ${central?'المفتش المركزي':'المفتش الفرعي'}</div>
+  ${S.err?`<div class="err">${esc(S.err)}</div>`:''}${CFG.local?'<div class="note">الوضع التجريبي المحلي مفعّل: لا يُرسل شيء عبر الشبكة.</div>':''}
+  ${extra||(central?`<label>كلمة المرور</label><input type="password" id="pw" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false"><label style="display:flex;gap:6px;align-items:center;font-size:13px"><input type="checkbox" style="width:auto;margin:0" onchange="document.querySelectorAll('#pw,#pw1,#pw2').forEach(e=>e.type=this.checked?'text':'password')"> إظهار كلمة المرور</label>`:`<label>المحافظة</label><select id="gv">${GOVS.map(([k,n])=>`<option value="${k}" ${k===lsGet('s331_lastgov','')?'selected':''}>${n}</option>`).join('')}</select><label>رمز الدخول</label><input id="code" inputmode="numeric" autocomplete="off">`)}
+  <button class="btn" style="width:100%" data-act="login">دخول</button>
+  <div style="margin-top:14px;text-align:center"><a href="#" data-act="cfg" class="small">⚙ إعداد الاتصال</a></div></div></div>`;
+}
+async function doLogin(){
+  S.err='';
+  try{
+    if(MODE==='branch'){
+      const gov=$('#gv').value,code=$('#code').value.trim();lsSet('s331_lastgov',gov);
+      const h=await Store.get(`${ROOT}/config/codes/${gov}`);
+      if(!h)throw new Error('لم يُفعَّل رمز دخول لهذه المحافظة بعد — اطلبه من الإدارة المركزية.');
+      if(h!==hash(code))throw new Error('رمز الدخول غير صحيح.');
+      S.user={gov};lsSet('s331_lastgov',gov);lsSet('s331_sess',{gov,code});
+    }else{
+      const pw=$('#pw').value;const h=await Store.get(`${ROOT}/config/central`);
+      if(!h)return createPw();
+      if(h!==hash(pw)&&h!==hash(pw.trim()))throw new Error('كلمة المرور غير صحيحة. (تأكد من لغة لوحة المفاتيح، ومن أن الاتصال بنفس قاعدة البيانات التي أنشئت عليها الكلمة)');
+      S.user={central:1};lsSet('s331_sess',{pw:h===hash(pw)?pw:pw.trim()});
+    }
+    await enter();
+  }catch(e){S.err=e.message;loginView();}
+}
+function createPw(){
+  loginView(`<div class="note">أول استخدام: أنشئ كلمة مرور للمفتش المركزي.</div><label>كلمة المرور الجديدة</label><input type="password" id="pw1" autocapitalize="off" autocorrect="off"><label>تأكيد كلمة المرور</label><input type="password" id="pw2" autocapitalize="off" autocorrect="off">`);
+  $('[data-act="login"]').dataset.act='newpw';
+}
+async function enter(){
+  await loadYear();if(MODE==='central')await loadCodes();
+  shell();
+  if(MODE==='central'&&!window._poll)window._poll=setInterval(async()=>{if(document.hidden||!S.user||S.tab==='access')return;const a=document.activeElement;try{S.data=(await Store.get(`${ROOT}/${S.year}`))||{};S.lastSync=new Date();updSync();if(!(a&&/INPUT|SELECT/.test(a.tagName)))view();}catch{}},10000);
+}
+function cfgDialog(){
+  const m=modal(`<h3 style="margin-top:0">إعداد الاتصال</h3>
+   <label class="small">رابط قاعدة Firebase Realtime Database</label>
+   <input id="cfgurl" style="width:100%;direction:ltr;border:1px solid var(--line);border-radius:8px;padding:8px;margin:4px 0 10px" value="${esc(CFG.url)}">
+   <div class="note" style="font-size:12.5px">يُستخدم المسار <b>/stats331</b> داخل القاعدة فقط. في Firebase → Realtime Database → Rules ضع قواعد تقصر الكتابة على هذا المسار، مثلاً:<br><code style="direction:ltr;display:block;text-align:left">{ "rules": { "stats331": {".read": true, ".write": true} } }</code>للحماية الأقوى استخدم Firebase Authentication.</div>
+   <div style="display:flex;gap:8px"><button class="btn" id="cfgsave">حفظ</button><button class="btn sec" id="cfgtest">اختبار الاتصال</button><button class="btn sec" data-close>إلغاء</button></div><div id="cfgmsg" class="small" style="margin-top:8px"></div>`);
+  $('#cfgsave',m).onclick=()=>{CFG={url:$('#cfgurl',m).value.trim(),local:false};lsSet('s331_cfg',CFG);m.remove();toast('تم حفظ الإعداد');S.err='';loginView();};
+  $('#cfgtest',m).onclick=async()=>{const old=CFG;CFG={url:$('#cfgurl',m).value.trim(),local:false};try{await Store.get(ROOT+'/config');$('#cfgmsg',m).innerHTML='<span class="ok">✔ الاتصال ناجح</span>';}catch(e){$('#cfgmsg',m).innerHTML='<span style="color:var(--warn)">'+esc(e.message)+'</span>';}CFG=old;};
+}
+
+/* ===================== الأحداث ===================== */
+const ACT={
+  async login(){await doLogin();},
+  async newpw(){const a=$('#pw1').value.trim(),b=$('#pw2').value.trim();if(a.length<4||a!==b){S.err='كلمتا المرور غير متطابقتين أو أقصر من 4 أحرف.';return createPwErr();}
+    try{await Store.put(`${ROOT}/config/central`,hash(a));S.user={central:1};lsSet('s331_sess',{pw:a});S.err='';await enter();}catch(e){S.err=e.message;loginView();}},
+  cfg(){cfgDialog();},
+  tab(el){S.tab=el.dataset.v;S.err='';if(S.tab==='entry'&&S.sector==='all')S.sector='ag';shell();},
+  sector(el){S.sector=el.dataset.v;view();},
+  dsector(el){S.dsx=el.dataset.v;S.dsec=secsFor(el.dataset.v)[0].id;view();},
+  async send(){await send();},
+  print(){window.print();},
+  xlsx(){exportXLSX();},
+  async refresh(){await loadYear();view();updSync();},
+  gencode(el){genCode(el.dataset.v);},
+  chgpw(){const m=modal(`<h3 style="margin-top:0">تغيير كلمة المرور</h3><input type="password" id="np" style="width:100%;border:1px solid var(--line);border-radius:8px;padding:8px;margin-bottom:12px" placeholder="كلمة المرور الجديدة"><button class="btn" id="npok">حفظ</button>`);
+    $('#npok',m).onclick=async()=>{const v=$('#np',m).value;if(v.length<4)return toast('أقصر من 4 أحرف',true);await Store.put(`${ROOT}/config/central`,hash(v));lsSet('s331_sess',{pw:v});m.remove();toast('تم التغيير');};},
+  doimport(){doImport();},
+  expjson(){expJSON();},
+  logout(){if(S.dirty&&!confirm('توجد تعديلات غير مُرسلة (محفوظة على هذا الجهاز). الخروج؟'))return;try{localStorage.removeItem('s331_sess');}catch{}clearInterval(window._poll);window._poll=null;S.user=null;S.err='';loginView();}
+};
+function createPwErr(){createPw();}
+document.addEventListener('click',e=>{const el=e.target.closest('[data-act]');if(!el)return;e.preventDefault();const f=ACT[el.dataset.act];if(f)f(el);});
+document.addEventListener('input',e=>{if(e.target.matches('input.cell'))onCell(e.target);});
+document.addEventListener('change',async e=>{
+  const t=e.target;
+  if(t.id==='xin'&&t.files[0])return onExcel(t.files[0]);
+  if(t.id==='jin'&&t.files.length)return onJSON([...t.files]);
+  const k=t.dataset.set;if(!k)return;
+  if(k==='year'){S.year=+t.value;await loadYear();if(S.tab!=='entry')S.cut=0;view();updSync();return;}
+  if(k==='cut'||k==='pv')S[k]=+t.value;else S[k]=t.value;
+  if(k==='pm')S.pv=0;
+  if(k==='scope')S.cut=0;
+  view();
+});
+window.addEventListener('beforeunload',e=>{if(S.dirty){e.preventDefault();e.returnValue='';}});
+
+/* ===================== التشغيل ===================== */
+(async function boot(){
+  const sess=lsGet('s331_sess',null);
+  if(sess){
+    try{
+      if(MODE==='branch'&&sess.gov){const h=await Store.get(`${ROOT}/config/codes/${sess.gov}`);if(h&&h===hash(sess.code)){S.user={gov:sess.gov};return enter();}}
+      if(MODE==='central'&&sess.pw){const h=await Store.get(`${ROOT}/config/central`);if(h&&h===hash(sess.pw)){S.user={central:1};return enter();}}
+    }catch(e){S.err=e.message+' — تحقق من الاتصال أو من «إعداد الاتصال».';}
+  }
+  loginView();
+})();
+</script>
+</body>
+</html>
