@@ -228,10 +228,10 @@ function cellVal(sec,col,a,cls){
 /* ===================== واجهة: الهيكل العام ===================== */
 const app=$('#app');
 const LOCALFILE=!/^https?:$/.test(location.protocol);
-const LFNOTE=LOCALFILE?'<div class="note">تفتح الصفحة الآن من ملف محفوظ على الجهاز. على الحاسوب يعمل هذا عادة، أما على الهاتف فقد يمنع المتصفح الاتصال. الأفضل فتح البرنامج من الرابط (https) في Chrome. وإن تعذّر الإرسال فاستخدم «إرسال ملف» من تبويب «استيراد / تصدير».</div>':'';
+const LFNOTE='';
 function govList(){return MODE==='branch'?[S.user.gov]:(S.scope==='all'?GOVS.map(g=>g[0]):[S.scope]);}
 function scopeLabel(){return MODE==='branch'?GOVNAME[S.user.gov]:(S.scope==='all'?'جميع المحافظات':GOVNAME[S.scope]);}
-function yearOpts(){let o='';for(let y=2025;y<=now.getFullYear()+1;y++)o+=`<option value="${y}" ${y===S.year?'selected':''}>${y}</option>`;return o;}
+function yearOpts(){let o='';for(let y=2020;y<=2050;y++)o+=`<option value="${y}" ${y===S.year?'selected':''}>${y}</option>`;return o;}
 function shell(){
   const tabs=MODE==='branch'?[['entry','إدخال البيانات'],['reports','التقارير'],['tools','استيراد / تصدير']]:[['dash','لوحة التجميع'],['reports','التقارير'],['status','حالة الإرسال'],['access','الصلاحيات'],['backup','نسخ احتياطي وتصفير'],['tools','استيراد ملفات']];
   app.innerHTML=`
@@ -619,7 +619,7 @@ async function downloadBackup(){
   return o;
 }
 function viewBackup(){
-  let yo='';for(let y=2025;y<=now.getFullYear()+1;y++)yo+=`<option value="${y}" ${y===S.year?'selected':''}>${y}</option>`;
+  let yo='';for(let y=2020;y<=2050;y++)yo+=`<option value="${y}" ${y===S.year?'selected':''}>${y}</option>`;
   return `<div class="card"><h3>نسخة احتياطية</h3>
     <p class="small">تنزيل نسخة كاملة من كل البيانات المرسلة (كل السنوات وكل المحافظات) مع رموز دخول المديريات، في ملف يُسترجع منه لاحقاً. لا تتضمن كلمة مرور المركزي.</p>
     <button class="btn" data-act="bkdl">تنزيل نسخة احتياطية الآن</button></div>
